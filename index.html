@@ -62,6 +62,12 @@ body {
   display: block;
   width: 100%;
   height: 100%;
+  /* Toque (D48): a pinça e o arrasto são do jogo, não do navegador. */
+  touch-action: none;
+}
+
+body {
+  touch-action: manipulation;
 }
 
 /* A interface fica por cima da cena. Só os quadros recebem clique; o resto passa para a cena. */
@@ -603,13 +609,13 @@ body {
   }
 }
 
-/* Largura mínima (seção 5.7): abaixo de 1024 px, ou toque sem mouse. */
+/* "Precisa de teclado e mouse" (D48): só a sala do Treino livre, em tela só de toque. A carreira joga em qualquer tela. */
 .largura-minima {
   display: none;
 }
 
-@media (max-width: 1023px), (pointer: coarse) and (not (any-pointer: fine)) {
-  #interface > .largura-minima {
+@media (pointer: coarse) and (not (any-pointer: fine)) {
+  #interface[data-modo='sala'] > .largura-minima {
     position: fixed;
     inset: 0;
     z-index: 10;
@@ -2201,6 +2207,333 @@ button:focus-visible,
 .ajuda-qualidade .botao.ativo {
   border-color: var(--amarelo);
   box-shadow: inset 0 0 0 1px var(--amarelo);
+}
+
+/* ---------------------------------------------------------------- celular: toque e tela pequena (D48; MUNDO, M15) */
+
+/* Só com toque: os botões que fazem o papel das teclas, a escolha da ponta do multímetro e o "Voltar à placa". */
+.botoes-toque,
+.multimetro-toque,
+#interface > .botao-placa {
+  display: none;
+}
+
+@media (pointer: coarse) and (not (any-pointer: fine)) {
+  .botoes-toque {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    gap: 6px;
+    pointer-events: auto;
+  }
+
+  .botoes-toque .botao,
+  .hud-mundo-titulo,
+  .multimetro-toque-ponta,
+  .barra-ferramentas .ferramenta,
+  #interface > .botao-placa {
+    min-height: 44px;
+  }
+
+  .botoes-toque .botao {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  /* Com a conversa aberta, os botões dão lugar a ela. */
+  .hud-mundo:has(.caixa-conversa:not([hidden])) .botoes-toque {
+    display: none;
+  }
+
+  .multimetro-toque {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .multimetro-toque .rotulo {
+    margin-right: auto;
+  }
+
+  .multimetro-toque-ponta {
+    padding: 6px 10px;
+    font: 600 13px/1 var(--fonte-titulo);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--texto-2);
+    background: var(--grafite-800);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+  }
+
+  .multimetro-toque-ponta.ativo {
+    color: var(--texto);
+    border-color: var(--amarelo);
+  }
+
+  #interface[data-modo='painel'] > .botao-placa:not([hidden]) {
+    display: block;
+    position: absolute;
+    left: 50%;
+    bottom: 76px;
+    transform: translateX(-50%);
+  }
+}
+
+/* Tela baixa (celular deitado) ou estreita (em pé): o mundo guarda o essencial e abre a cena. */
+@media (max-width: 700px), (max-height: 500px) {
+  .estado-mundo {
+    top: 8px;
+    left: 8px;
+    width: min(300px, calc(100% - 16px));
+  }
+
+  .cartao-estado {
+    padding: 8px 10px;
+  }
+
+  .cartao-conceito,
+  .minimapa {
+    display: none;
+  }
+
+  .direita-mundo {
+    top: 8px;
+    right: 8px;
+    width: min(260px, calc(100% - 16px));
+  }
+
+  .rastreador {
+    padding: 8px 10px;
+  }
+
+  .base-mundo {
+    bottom: 8px;
+    width: calc(100% - 16px);
+  }
+
+  .hud-mundo-titulo {
+    left: 8px;
+    bottom: 8px;
+  }
+
+  .botoes-toque {
+    right: 8px;
+    bottom: 8px;
+  }
+
+  .hud-mundo:has(.caixa-conversa:not([hidden])) .hud-mundo-titulo,
+  .hud-mundo:has(.caixa-conversa:not([hidden])) .direita-mundo {
+    display: none;
+  }
+}
+
+/* Em pé: o cartão em cima, na largura da tela; o rastreador desce para cima dos botões. */
+@media (max-width: 700px) {
+  .estado-mundo {
+    right: 8px;
+    width: auto;
+    justify-items: stretch;
+  }
+
+  .direita-mundo {
+    top: auto;
+    left: 8px;
+    bottom: 64px;
+    width: auto;
+  }
+
+  .botoes-toque {
+    left: 84px;
+  }
+
+  .botoes-toque .botao {
+    flex: 1 1 0;
+    padding: 8px 4px;
+  }
+}
+
+/* Painel em tela pequena (D48; MUNDO, M15, item 5): o multímetro e os quadros encolhem e a placa fica no meio. */
+@media (max-width: 700px), (max-height: 500px) {
+  .barra-superior {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    gap: 10px;
+    padding: 6px 8px;
+  }
+
+  .barra-os {
+    font-size: 17px;
+  }
+
+  .barra-direita {
+    gap: 6px;
+  }
+
+  .barra-direita .botao {
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+
+  .coluna {
+    top: 58px;
+  }
+
+  .coluna-esquerda {
+    left: 6px;
+    width: 200px;
+  }
+
+  .coluna-direita {
+    right: 6px;
+    width: 260px;
+    max-height: calc(100% - 58px - 68px);
+  }
+
+  .multimetro {
+    gap: 6px;
+    padding: 8px;
+    border-width: 4px;
+  }
+
+  .multimetro-nome,
+  .multimetro-cat {
+    display: none;
+  }
+
+  .multimetro-visor {
+    min-height: 0;
+    padding: 4px 8px;
+  }
+
+  .multimetro-valor {
+    font-size: 30px;
+  }
+
+  .multimetro-modo {
+    padding: 7px 0;
+    font-size: 14px;
+  }
+
+  .multimetro-ponta {
+    padding: 2px 4px;
+    font-size: 12px;
+  }
+
+  .barra-ferramentas {
+    bottom: 6px;
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .ferramenta {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .ferramenta-tecla {
+    display: none;
+  }
+
+  /* Na coluna estreita, o texto dos botões do bloqueio quebra em vez de alargar o quadro. */
+  .bloqueio-botoes .botao {
+    white-space: normal;
+  }
+
+  #interface > .diagrama--com-multimetro {
+    padding-left: 212px;
+  }
+
+  .diagrama--com-multimetro .diagrama-conteudo {
+    width: min(calc(100vw - 224px), 1320px);
+  }
+
+  #interface[data-modo='painel'] > .botao-placa:not([hidden]) {
+    top: 58px;
+    bottom: auto;
+  }
+}
+
+/* Painel deitado: a barra de ferramentas fica entre o multímetro e os quadros, sem passar por baixo deles. */
+@media (max-height: 500px) and (min-width: 701px) {
+  .coluna-esquerda,
+  .coluna-direita {
+    max-height: calc(100% - 64px);
+    overflow-y: auto;
+  }
+
+  .barra-ferramentas {
+    left: 212px;
+    right: 272px;
+    transform: none;
+    justify-content: center;
+  }
+}
+
+/* Painel em pé: a barra de cima vira duas linhas; os quadros descem para baixo, rolando, acima das ferramentas. */
+@media (max-width: 700px) {
+  .barra-superior {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .barra-guia {
+    display: none;
+  }
+
+  .barra-direita {
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .barra-direita .botao {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+
+  .barra-tempo,
+  .barra-atos {
+    min-width: 0;
+    font-size: 13px;
+  }
+
+  .coluna {
+    top: 92px;
+  }
+
+  .coluna-direita {
+    top: auto;
+    left: 6px;
+    bottom: 70px;
+    width: auto;
+    max-height: 34%;
+  }
+
+  .barra-ferramentas {
+    left: 6px;
+    right: 6px;
+    transform: none;
+  }
+
+  .barra-ferramentas .ferramenta {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 6px 4px;
+  }
+
+  #interface > .diagrama--com-multimetro {
+    padding-left: 12px;
+  }
+
+  .diagrama--com-multimetro .diagrama-conteudo {
+    width: 100%;
+  }
+
+  #interface[data-modo='painel'] > .botao-placa:not([hidden]) {
+    top: 92px;
+  }
 }
 </style>
 </head>
